@@ -1,5 +1,9 @@
 # GELF Logger for Home Assistant
 
+<p align="center">
+  <img src="brand/logo@2x.png" alt="GELF Logger" width="384">
+</p>
+
 [![CI](https://github.com/jhoff/ha-gelf-logger/actions/workflows/ci.yml/badge.svg)](https://github.com/jhoff/ha-gelf-logger/actions/workflows/ci.yml)
 
 Forward Home Assistant system logs to any GELF-compatible server via UDP. Hooks directly into HA's `system_log_event` bus — no automations, no REST commands, no fragile workarounds. UDP fire-and-forget means if your log server is down, HA doesn't notice or care.
