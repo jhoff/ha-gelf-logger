@@ -104,6 +104,22 @@ end
 
 ## Troubleshooting
 
+### Test button
+
+The integration provides a **"Send test message"** button entity. Press it to send a known GELF message directly to your server — bypassing the event bus entirely. If the test message appears in your log server, the network path works and the issue is with event bus subscription. If it doesn't, the problem is network-level (firewall, routing, wrong port).
+
+### Debug logging
+
+Enable debug logging to see exactly what the integration is doing:
+
+```yaml
+logger:
+  logs:
+    custom_components.gelf_logger: debug
+```
+
+This will show when events are received, when messages are sent, and any errors that occur.
+
 ### No messages appearing in your log server
 
 - **Firewall rules**: Ensure UDP traffic on the configured port (default 12201) is allowed between your HA instance and the log server

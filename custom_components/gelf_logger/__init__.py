@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import socket
 import struct
@@ -31,6 +32,8 @@ from .const import (
     LEVEL_MAP,
     LEVEL_PRIORITY,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def build_gelf_message(
@@ -110,8 +113,9 @@ def send_gelf_udp(host: str, port: int, data: bytes) -> None:
                 sock.sendto(chunk, (host, port))
         finally:
             sock.close()
+        _LOGGER.debug("Sent GELF message (%d bytes) to %s:%s", len(data), host, port)
     except Exception:  # noqa: BLE001
-        pass
+        _LOGGER.exception("Failed to send GELF message to %s:%s", host, port)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -124,11 +128,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         """Handle a system_log_event."""
         try:
             data = event.data
+            _LOGGER.debug("Received system_log_event: %s", data)
             ha_level = data.get("level", "INFO").upper()
 
             options = entry.options
             min_level = options.get(CONF_MIN_LEVEL, DEFAULT_MIN_LEVEL)
             if LEVEL_PRIORITY.get(ha_level, 0) < LEVEL_PRIORITY.get(min_level, 0):
+                _LOGGER.debug("Filtered event: %s < min level %s", ha_level, min_level)
                 return
 
             source_name = options.get(CONF_SOURCE_NAME, DEFAULT_SOURCE_NAME)
@@ -139,10 +145,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
             hass.async_add_executor_job(send_gelf_udp, host, port, payload)
         except Exception:  # noqa: BLE001
-            pass
+            _LOGGER.exception("Error handling system_log_event")
 
     unsub = hass.bus.async_listen("system_log_event", _handle_log_event)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = unsub
+
+    _LOGGER.info(
+        "GELF Logger started — listening for system_log_event, sending to %s:%s",
+        host,
+        port,
+    )
+
+    await hass.config_entries.async_forward_entry_setups(entry, ["button"])
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
@@ -156,6 +170,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
+    await hass.config_entries.async_forward_entry_unload(entry, "button")
     unsub = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     if unsub:
         unsub()
