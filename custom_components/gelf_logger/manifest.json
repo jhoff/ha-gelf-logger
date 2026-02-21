@@ -1,0 +1,12 @@
+{
+  "domain": "gelf_logger",
+  "name": "GELF Logger",
+  "codeowners": ["@jhoff"],
+  "config_flow": true,
+  "documentation": "https://github.com/jhoff/ha-gelf-logger",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/jhoff/ha-gelf-logger/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

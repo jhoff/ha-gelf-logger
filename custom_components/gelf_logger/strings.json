@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GELF Server",
+        "description": "Configure the GELF UDP server to send logs to.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the GELF server.",
+          "port": "UDP port the GELF server is listening on."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect: DNS resolution or socket creation failed.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "GELF Logger is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "GELF Logger Options",
+        "data": {
+          "source_name": "Source name",
+          "compression": "Enable compression",
+          "min_level": "Minimum log level"
+        },
+        "data_description": {
+          "source_name": "The 'host' field sent in GELF messages.",
+          "compression": "Compress GELF payloads with zlib.",
+          "min_level": "Only forward logs at or above this level."
+        }
+      }
+    }
+  }
+}
